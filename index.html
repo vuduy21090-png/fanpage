@@ -583,6 +583,17 @@ function aiPrompt(ctx, pageName) {
     var host = m[1].toLowerCase();
     return host === 'facebook.com' || host === 'www.facebook.com' || host === 'm.facebook.com' || host === 'fb.com';
   }
+  // Link Facebook dạng chuẩn để app Facebook mở được (permalink Graph API thường bị "nội dung không hiển thị").
+  function fbOpenUrl_(post) {
+    var pm = typeof post.permalink === 'string' ? post.permalink : '';
+    var v = /\/(reel|videos)\/(\d+)/.exec(pm);
+    if (v) return 'https://www.facebook.com/watch/?v=' + v[2];
+    var pid = /^(\d+)_(\d+)$/.exec(String(post.postId || ''));
+    if (pid) return 'https://www.facebook.com/permalink.php?story_fbid=' + pid[2] + '&id=' + pid[1];
+    if (!httpsOnly(pm)) return null;
+    var base = pm.split(/[?#]/)[0];
+    return isFbPermalink(base) ? base : null;
+  }
   function execCopy(text) {
     var ta = h('textarea', { style: 'position:fixed;left:-9999px;top:0', 'aria-hidden': 'true' });
     ta.value = text;
@@ -960,20 +971,21 @@ function aiPrompt(ctx, pageName) {
       h('div', { class: 'post-meta' }, [h('span', { class: 'type-tag', text: COPY.types[post.type] || post.type }), ddmmyyyy(vnDate(post.createdTime))]),
       stats
     ];
-    if (httpsOnly(post.permalink)) {
-      if (IS_TOUCH && isFbPermalink(post.permalink)) {
+    var openUrl = fbOpenUrl_(post);
+    if (openUrl) {
+      if (IS_TOUCH) {
         var msg = h('p', { class: 'toast', role: 'status' });
         var msgTimer = null;
         var flash = function (t) { msg.textContent = t; clearTimeout(msgTimer); msgTimer = setTimeout(function () { msg.textContent = ''; }, 2500); };
-        var openAttrs = { href: post.permalink, text: COPY.posts.openApp };
+        var openAttrs = { href: openUrl, text: COPY.posts.openApp };
         if (!window.TOP_LEVEL) openAttrs.target = '_top'; // trang web riêng: không đặt target để universal link mở app FB
         body.push(h('a', openAttrs));
         body.push(h('button', { class: 'btn', type: 'button', style: 'font-size:12px;margin-left:12px', text: COPY.posts.copyLink, onclick: function () {
-          copyText(post.permalink, function () { flash(COPY.posts.copied); }, function () { flash(COPY.status.error); });
+          copyText(openUrl, function () { flash(COPY.posts.copied); }, function () { flash(COPY.status.error); });
         } }));
         body.push(msg);
       } else {
-        body.push(h('a', { href: post.permalink, target: '_blank', rel: 'noopener noreferrer', text: COPY.posts.open }));
+        body.push(h('a', { href: openUrl, target: '_blank', rel: 'noopener noreferrer', text: COPY.posts.open }));
       }
     }
     return h('article', { class: 'post' }, [thumb, h('div', { style: 'min-width:0' }, body)]);
