@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fanpage">
+<meta name="theme-color" content="#E8772E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Bảng theo dõi fanpage</title>
+<style>
+:root {
+  --bg: #FFF8EE; --card: #FFFFFF; --line: #F0E2CF; --accent: #E8772E; --accent-hover: #C95F1C;
+  --mark: #D9691F; --text: #3A2E25; --muted: #8A7A6B; --up: #2E8B57; --down: #C0392B;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; overflow-x: hidden; }
+button, select, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+
+.btn { min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--accent); color: var(--text); font-weight: 700; cursor: pointer; }
+.btn:hover { background: var(--accent-hover); color: #fff; }
+.btn-ghost { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); cursor: pointer; }
+.btn-ghost:hover { border-color: var(--accent); }
+
+/* Đăng nhập */
+.login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.login-card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+.login-card h1 { margin: 0 0 4px; font-size: 22px; }
+.login-card p { margin: 0 0 16px; color: var(--muted); }
+.login-card form { display: grid; gap: 12px; }
+.field { min-height: 44px; width: 100%; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.msg-error { color: var(--down); margin: 0; font-size: 14px; }
+
+/* Thanh trên */
+.topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 16px; }
+.topbar-in { max-width: 1100px; margin: 0 auto; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.topbar-title { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.topbar-title h1 { margin: 0; font-size: 18px; }
+.sel { min-height: 44px; width: 100%; min-width: 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.custom { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: end; }
+.custom label { display: grid; gap: 2px; font-size: 13px; color: var(--muted); min-width: 0; }
+.custom .btn { grid-column: 1 / -1; }
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
+.banner { background: #FDECEA; border: 1px solid var(--down); color: var(--text); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; }
+.err { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; color: var(--down); }
+.meta { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+.main { transition: opacity .15s; }
+.main.loading { opacity: .5; }
+
+/* Ô số liệu */
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 0; }
+.kpi-label { color: var(--muted); font-size: 13px; }
+.kpi-value { font-size: 24px; font-weight: 600; line-height: 1.2; margin: 2px 0; overflow-wrap: anywhere; }
+.kpi-delta { font-size: 13px; color: var(--muted); }
+.kpi-delta b { font-weight: 600; }
+.up { color: var(--up); }
+.down { color: var(--down); }
+
+/* Tab */
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; overflow: hidden; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.tab { white-space: nowrap; min-height: 44px; padding: 10px 4px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] { color: var(--text); font-weight: 700; border-bottom-color: var(--accent); }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; min-width: 0; }
+.card h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.hint { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+.empty { background: var(--card); border: 1px dashed var(--line); border-radius: 12px; padding: 24px 16px; text-align: center; color: var(--muted); }
+.charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.chart svg text { font-family: inherit; }
+
+/* Bài đăng */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chip { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--text); font-weight: 700; }
+.posts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.post { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.thumb { width: 72px; height: 72px; border-radius: 8px; background: var(--line); object-fit: cover; }
+.thumb-ph { display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: var(--muted); }
+.muted { color: var(--muted); }
+@media (max-width: 479px) {
+  .topbar { padding: 8px 12px; }
+  .kpi { padding: 12px; }
+  .kpi-label { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi-value { font-size: 26px; white-space: nowrap; overflow-wrap: normal; }
+  .kpi-delta .vs { display: none; }
+  .post { grid-template-columns: 64px minmax(0, 1fr); gap: 10px; }
+  .thumb { width: 64px; height: 64px; }
+}
+.post-msg { margin: 0 0 4px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.post-meta { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.type-tag { display: inline-block; padding: 0 8px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); color: var(--text); margin-right: 6px; }
+.stats { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0 0 4px; font-size: 13px; }
+.stats div { display: flex; gap: 4px; }
+.stats dt { color: var(--muted); }
+.stats dd { margin: 0; font-weight: 600; }
+.post a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-hover); font-weight: 600; }
+
+/* Bản đồ nhiệt */
+.heat { display: grid; gap: 2px; grid-template-columns: 32px repeat(8, minmax(0, 1fr)); }
+.heat.h24 { grid-template-columns: 32px repeat(24, minmax(0, 1fr)); }
+.heat-row { display: contents; }
+.heat-cell { height: 32px; border-radius: 3px; outline-offset: 1px; }
+.heat-cell:hover, .heat-cell:focus-visible { outline: 2px solid var(--text); z-index: 1; }
+.heat-day, .heat-hour { font-size: 11px; color: #6F6153; display: flex; align-items: center; }
+.heat-hour { height: 18px; white-space: nowrap; }
+.ramp { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+.ramp i { display: block; width: 28px; height: 12px; border-radius: 2px; }
+
+/* Cột ngang */
+.hbars { display: grid; gap: 2px; margin-bottom: 16px; }
+.hrow { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 24px; }
+.hrow-label { font-size: 13px; }
+.hrow-track { position: relative; height: 24px; }
+.hbar { position: absolute; left: 0; top: 0; height: 24px; background: var(--mark); border-radius: 0 4px 4px 0; min-width: 2px; }
+.hrow:hover .hbar, .hrow:focus-visible .hbar { background: var(--accent-hover); }
+.hval { position: absolute; top: 0; height: 24px; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+.tbl th, .tbl td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: right; overflow-wrap: anywhere; }
+.tbl th:first-child, .tbl td:first-child { text-align: left; }
+.tbl th { color: var(--muted); font-weight: 600; vertical-align: bottom; }
+.tbl td { font-variant-numeric: tabular-nums; }
+
+/* Nhận xét */
+.insights { margin: 0 0 16px; padding-left: 20px; }
+.insights li { margin-bottom: 8px; }
+.toast { color: var(--up); font-size: 14px; margin: 8px 0 0; min-height: 22px; }
+
+/* Tooltip dùng chung */
+.tip { position: fixed; z-index: 50; pointer-events: none; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; box-shadow: 0 2px 8px rgba(58, 46, 37, .15); font-size: 12px; max-width: 220px; }
+.tip-val { font-weight: 700; font-size: 14px; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.tip-key { display: inline-block; width: 12px; height: 2px; background: var(--mark); border-radius: 1px; }
+.tip-lbl { color: var(--muted); }
+
+@media (min-width: 768px) {
+  .topbar-in { grid-template-columns: auto 200px 200px 1fr; align-items: center; }
+  .topbar-title { display: contents; }
+  .topbar-title h1 { grid-column: 1; grid-row: 1; }
+  .topbar-in > .sel:nth-child(2) { grid-column: 2; grid-row: 1; }
+  .topbar-in > .sel:nth-child(3) { grid-column: 3; grid-row: 1; }
+  .topbar-title .btn-ghost { grid-column: 4; grid-row: 1; justify-self: end; }
+  .custom { grid-column: 1 / -1; grid-template-columns: 180px 180px auto; justify-content: start; }
+  .custom .btn { grid-column: auto; }
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .tab { font-size: 15px; }
+  .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .posts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hrow { grid-template-columns: 90px minmax(0, 1fr); }
+}
+@media (min-width: 1000px) { .kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+</style>
+
+<style>.topbar { padding-top: calc(10px + env(safe-area-inset-top)); }</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.AUTH_MODE = "password"; window.TOP_LEVEL = true;</script>
+<script>window.COPY = {"app":{"title":"Bảng theo dõi fanpage","subtitle":"Xem số liệu trang và hiệu quả bài đăng Facebook"},"login":{"title":"Đăng nhập","placeholder":"Nhập mật khẩu","button":"Đăng nhập","wrong":"Sai mật khẩu. Bạn thử lại nhé.","locked":"Đăng nhập tạm khóa. Bạn thử lại sau {minutes} phút nhé.","forbidden":"Tài khoản Google này không có quyền xem bảng theo dõi.","checking":"Đang kiểm tra tài khoản Google…","expired":"Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé."},"nav":{"allPages":"Tất cả trang","range7":"7 ngày qua","range28":"28 ngày qua","range90":"90 ngày qua","rangeCustom":"Tùy chọn","from":"Từ ngày","to":"Đến ngày","apply":"Áp dụng","logout":"Đăng xuất"},"tabs":{"overview":"Tổng quan","posts":"Bài đăng","hours":"Giờ đăng","types":"Loại bài","insights":"Nhận xét"},"kpi":{"follows":"Người theo dõi","followsDelta":"Thay đổi người theo dõi","mediaViews":"Lượt xem nội dung","pageViews":"Lượt xem trang","engagements":"Lượt tương tác","videoViews":"Lượt xem video","vsPrev":"So với kỳ trước"},"charts":{"follows":"Người theo dõi theo ngày","mediaViews":"Lượt xem nội dung theo ngày","engagements":"Lượt tương tác theo ngày","videoViews":"Lượt xem video theo ngày","heatmapTitle":"Tương tác theo giờ đăng","heatmapHint":"Ô càng đậm, tương tác của các bài đăng vào khung giờ đó càng cao.","typesTitle":"Hiệu quả theo loại bài","avgEngagement":"Tương tác trung bình mỗi bài","avgViews":"Lượt xem trung bình mỗi bài","count":"Số bài"},"days":["T2","T3","T4","T5","T6","T7","CN"],"types":{"photo":"Ảnh","video":"Video","reel":"Reels","link":"Liên kết","text":"Văn bản"},"posts":{"sortEngagement":"Nhiều tương tác nhất","sortViews":"Nhiều lượt xem nhất","sortVideo":"Nhiều lượt xem video nhất","open":"Mở trên Facebook","openApp":"Mở trong app Facebook","copyLink":"Sao chép link","copied":"Đã chép link — dán vào app Facebook để xem","reactions":"Lượt bày tỏ cảm xúc","comments":"Bình luận","shares":"Chia sẻ","clicks":"Lượt nhấp","views":"Lượt xem","videoViews":"Lượt xem video","avgWatch":"Thời gian xem trung bình"},"empty":{"noPosts":"Chưa có bài đăng trong khoảng thời gian đã chọn.","noData":"Chưa có số liệu cho khoảng thời gian này.","metricHidden":"Facebook không cung cấp chỉ số này."},"status":{"tokenInvalid":"Kết nối Facebook đã hết hạn hoặc mất hiệu lực. Bạn làm lại bước lấy token trong hướng dẫn cài đặt nhé.","lastFetch":"Cập nhật lần cuối lúc {time}","loading":"Đang tải số liệu…","error":"Chưa tải được số liệu. Bạn thử lại nhé.","copied":"Đã sao chép."},"insightsTab":{"title":"Nhận xét từ số liệu","copyForAi":"Sao chép để hỏi AI","copyHint":"Dán số liệu đã sao chép vào cuộc trò chuyện với AI để xin gợi ý nội dung."},"insight":{"bestType":"Bài loại {type} có tương tác trung bình gấp {ratio} lần bài loại {other}.","bestSlot":"Các bài đăng vào {day}, từ {hourFrom} đến {hourTo}, có mức tương tác cao nhất.","topPost":"Bài “{excerpt}” dẫn đầu với {engagement} lượt tương tác.","followGrowth":"Trang có thêm {delta} người theo dõi, tương đương tăng {pct}%.","followDrop":"Trang giảm {delta} người theo dõi, tương đương giảm {pct}%.","viewsUp":"Lượt xem nội dung tăng {pct}% so với kỳ trước.","viewsDown":"Lượt xem nội dung giảm {pct}% so với kỳ trước.","videoShare":"Lượt xem video chiếm {pct}% tổng lượt xem nội dung.","postFrequency":"Trang đăng trung bình {perWeek} bài mỗi tuần.","noData":"Chưa đủ số liệu để đưa ra nhận xét."},"email":{"weeklySubject":"Tổng kết tuần {week} của {page}","weeklyIntro":"Cùng xem số liệu và những bài đăng nổi bật trong tuần nhé.","topPostsTitle":"Bài đăng nổi bật","insightsTitle":"Nhận xét trong tuần","openDashboard":"Mở bảng theo dõi","alertSubject":"Biến động số liệu của {page}","alertIntro":"Trang có biến động mới trong số liệu theo dõi.","postSpike":"Bài “{excerpt}” có lượt tương tác gấp {times} lần mức thường của trang.","followDrop":"Trang giảm {delta} người theo dõi.","tokenInvalidSubject":"Cần kết nối lại với Facebook","tokenInvalidBody":"Bảng theo dõi chưa thể cập nhật số liệu. Bạn làm lại bước lấy token (chạy setupToken) trong hướng dẫn cài đặt nhé.","footer":"Email tự động từ bảng theo dõi fanpage."},"aiPrompt":{"intro":"Dưới đây là số liệu Facebook của trang {page} trong {days} ngày qua.","ask":"Dựa trên số liệu này, bạn gợi ý giúp mình 3 ý tưởng bài đăng cho tuần tới, kèm định dạng, khung giờ nên thử và lý do chọn từng ý tưởng nhé?"}};</script>
+<script>/**
+ * Hàm thuần (không gọi dịch vụ Google). Ngày là chuỗi 'YYYY-MM-DD' theo giờ Việt Nam.
+ *
+ * @typedef {{date:string, pageId:string, follows:?number, fanAdds:?number, fanRemoves:?number,
+ *   mediaViews:?number, pageViews:?number, engagements:?number, videoViews:?number}} DailyRow
+ * @typedef {{postId:string, pageId:string, createdTime:string, type:('photo'|'video'|'reel'|'link'|'text'),
+ *   message:string, permalink:string, picture:string}} Post
+ * @typedef {{postId:string, date:string, views:?number, reactions:?number, comments:?number, shares:?number,
+ *   clicks:?number, videoViews:?number, avgWatchMs:?number}} PostStat
+ */
+
+const VN_OFFSET_MS_ = 7 * 3600 * 1000; // Việt Nam không có giờ mùa hè, cố định +07:00
+const DAY_MS_ = 24 * 3600 * 1000;
+const SUM_METRICS_ = ['mediaViews', 'pageViews', 'engagements', 'videoViews'];
+
+/** Thay {ten} trong mẫu bằng giá trị. */
+function fmt(template, vars) {
+  return String(template).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined ? String(vars[k]) : m));
+}
+
+/** Số theo kiểu Việt: dấu "." ngăn nghìn, dấu "," thập phân; digits = số chữ số thập phân tối đa. */
+function fmtNum_(n, digits) {
+  const d = digits || 0;
+  const fixed = Math.abs(n).toFixed(d);
+  let parts = fixed.split('.');
+  let intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  let frac = parts[1] && /[1-9]/.test(parts[1]) ? ',' + parts[1] : '';
+  return (n < 0 ? '-' : '') + intPart + frac;
+}
+
+function round1_(n) { return Math.round(n * 10) / 10; }
+
+function median(nums) {
+  if (!nums || !nums.length) return 0;
+  const s = nums.slice().sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+/** ISO -> {dow (0 = Thứ Hai), hour, date} theo giờ Việt Nam. */
+function vnParts(iso) {
+  const d = new Date(new Date(iso).getTime() + VN_OFFSET_MS_);
+  const p = n => (n < 10 ? '0' + n : '' + n);
+  return {
+    dow: (d.getUTCDay() + 6) % 7,
+    hour: d.getUTCHours(),
+    date: d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()),
+  };
+}
+
+function dateMs_(s) { const a = s.split('-'); return Date.UTC(+a[0], +a[1] - 1, +a[2]); }
+function msDate_(ms) {
+  const d = new Date(ms);
+  const p = n => (n < 10 ? '0' + n : '' + n);
+  return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate());
+}
+function addDays_(s, n) { return msDate_(dateMs_(s) + n * DAY_MS_); }
+function daysBetween_(from, to) { return Math.round((dateMs_(to) - dateMs_(from)) / DAY_MS_) + 1; }
+
+function engagement_(stat) {
+  if (!stat) return 0;
+  return (stat.reactions || 0) + (stat.comments || 0) + (stat.shares || 0) + (stat.clicks || 0);
+}
+
+/** Gộp các dòng cùng ngày (nhiều trang) thành một: cộng các giá trị không null. */
+function byDate_(daily) {
+  const map = {};
+  (daily || []).forEach(r => {
+    const t = map[r.date] || (map[r.date] = {});
+    ['follows', 'fanAdds', 'fanRemoves'].concat(SUM_METRICS_).forEach(k => {
+      if (r[k] !== null && r[k] !== undefined) t[k] = (t[k] || 0) + r[k];
+    });
+  });
+  return map;
+}
+
+function sumRange_(map, from, to, metric) {
+  let sum = null;
+  for (let d = from; d <= to; d = addDays_(d, 1)) {
+    const v = map[d] && map[d][metric];
+    if (v !== undefined && v !== null) sum = (sum || 0) + v;
+  }
+  return sum;
+}
+
+/** Giá trị follows ở ngày gần nhất (không null) trong [from, to]. */
+function lastFollows_(map, from, to) {
+  for (let d = to; d >= from; d = addDays_(d, -1)) {
+    if (map[d] && map[d].follows !== undefined) return map[d].follows;
+  }
+  return null;
+}
+
+function periodStats_(map, from, to) {
+  const len = daysBetween_(from, to);
+  const follows = lastFollows_(map, from, to);
+  const before = map[addDays_(from, -1)];
+  const base = before && before.follows !== undefined ? before.follows : null;
+  const out = { follows: follows, followsDelta: follows !== null && base !== null ? follows - base : null };
+  SUM_METRICS_.forEach(k => { out[k] = sumRange_(map, from, to, k); });
+  out.len = len;
+  return out;
+}
+
+function pct_(cur, prev) {
+  if (cur === null || prev === null || prev === 0) return null;
+  return round1_((cur - prev) / Math.abs(prev) * 100);
+}
+
+function summarize(daily, from, to) {
+  const map = byDate_(daily);
+  const len = daysBetween_(from, to);
+  const cur = periodStats_(map, from, to);
+  const prev = periodStats_(map, addDays_(from, -len), addDays_(from, -1));
+  delete cur.len; delete prev.len;
+  const pctChange = {};
+  ['follows', 'followsDelta'].concat(SUM_METRICS_).forEach(k => { pctChange[k] = pct_(cur[k], prev[k]); });
+  return Object.assign({}, cur, { prev: prev, pctChange: pctChange });
+}
+
+function series(daily, from, to, metric) {
+  const map = byDate_(daily);
+  const labels = [], values = [];
+  for (let d = from; d <= to; d = addDays_(d, 1)) {
+    labels.push(d);
+    const v = map[d] && map[d][metric];
+    values.push(v === undefined ? null : v);
+  }
+  return { labels: labels, values: values };
+}
+
+/** Bản PostStat mới nhất (theo date) của mỗi bài. */
+function latestStats_(stats) {
+  const m = {};
+  (stats || []).forEach(s => { if (!m[s.postId] || s.date >= m[s.postId].date) m[s.postId] = s; });
+  return m;
+}
+
+function rankPosts(posts, stats, metric, limit) {
+  const latest = latestStats_(stats);
+  const lim = limit === undefined ? 10 : limit;
+  const scoreOf = s => {
+    if (!s) return 0;
+    if (metric === 'views') return s.views || 0;
+    if (metric === 'videoViews') return s.videoViews || 0;
+    return engagement_(s);
+  };
+  return (posts || [])
+    .map((p, i) => ({ p: p, i: i, stat: latest[p.postId] || null }))
+    .map(o => Object.assign({}, o.p, { stat: o.stat, score: scoreOf(o.stat), _i: o.i }))
+    .sort((a, b) => b.score - a.score || a._i - b._i)
+    .slice(0, lim)
+    .map(o => { delete o._i; return o; });
+}
+
+function heatmap(posts, stats) {
+  const latest = latestStats_(stats);
+  const sum = [], cnt = [];
+  for (let d = 0; d < 7; d++) { sum.push(new Array(24).fill(0)); cnt.push(new Array(24).fill(0)); }
+  (posts || []).forEach(p => {
+    const v = vnParts(p.createdTime);
+    sum[v.dow][v.hour] += engagement_(latest[p.postId]);
+    cnt[v.dow][v.hour] += 1;
+  });
+  return sum.map((r, d) => r.map((x, h) => (cnt[d][h] ? x / cnt[d][h] : 0)));
+}
+
+function byType(posts, stats) {
+  const latest = latestStats_(stats);
+  const g = {};
+  (posts || []).forEach(p => {
+    const t = g[p.type] || (g[p.type] = { type: p.type, count: 0, eng: 0, views: 0 });
+    const s = latest[p.postId];
+    t.count += 1;
+    t.eng += engagement_(s);
+    t.views += s ? (s.views || 0) : 0;
+  });
+  return Object.keys(g)
+    .map(k => ({ type: g[k].type, count: g[k].count, avgEngagement: g[k].eng / g[k].count, avgViews: g[k].views / g[k].count }))
+    .sort((a, b) => b.avgEngagement - a.avgEngagement);
+}
+
+function excerpt_(msg) {
+  const s = String(msg || '').replace(/\s+/g, ' ').trim();
+  return s.length > 50 ? s.slice(0, 50).trim() + '…' : s;
+}
+
+/** Khung 3 giờ liên tiếp có tổng heatmap cao nhất. */
+function bestSlot_(hm) {
+  let best = null;
+  for (let d = 0; d < 7; d++) {
+    for (let h = 0; h <= 21; h++) {
+      const v = hm[d][h] + hm[d][h + 1] + hm[d][h + 2];
+      // hòa điểm: ưu tiên khung bắt đầu đúng giờ có tương tác cao nhất
+      if (v > 0 && (!best || v > best.v || (v === best.v && hm[d][h] > hm[best.d][best.h]))) best = { v: v, d: d, h: h };
+    }
+  }
+  return best;
+}
+
+function insights(ctx, COPY) {
+  const T = COPY.insight;
+  if (!ctx || !ctx.postsCount) return [T.noData];
+  const out = [];
+  const sm = ctx.summary || {};
+
+  const types = (ctx.byType || []).filter(t => t.count >= 3);
+  if (types.length >= 2) {
+    const best = types[0], other = types[types.length - 1];
+    if (other.avgEngagement > 0 && best.avgEngagement > other.avgEngagement) {
+      out.push(fmt(T.bestType, {
+        type: COPY.types[best.type] || best.type,
+        ratio: fmtNum_(best.avgEngagement / other.avgEngagement, 1),
+        other: COPY.types[other.type] || other.type,
+      }));
+    }
+  }
+
+  const slot = ctx.heatmap ? bestSlot_(ctx.heatmap) : null;
+  if (slot) {
+    out.push(fmt(T.bestSlot, { day: COPY.days[slot.d], hourFrom: slot.h + 'h', hourTo: (slot.h + 3) + 'h' }));
+  }
+
+  const top = ctx.ranked && ctx.ranked[0];
+  if (top) {
+    const e = top.stat ? engagement_(top.stat) : top.score;
+    if (e > 0) out.push(fmt(T.topPost, { excerpt: excerpt_(top.message), engagement: fmtNum_(e, 0) }));
+  }
+
+  if (sm.follows !== null && sm.follows !== undefined && sm.followsDelta) {
+    const start = sm.follows - sm.followsDelta;
+    if (start > 0) {
+      const vars = { delta: fmtNum_(Math.abs(sm.followsDelta), 0), pct: fmtNum_(round1_(Math.abs(sm.followsDelta) / start * 100), 1) };
+      out.push(fmt(sm.followsDelta > 0 ? T.followGrowth : T.followDrop, vars));
+    }
+  }
+
+  const pc = sm.pctChange && sm.pctChange.mediaViews;
+  if (pc) out.push(fmt(pc > 0 ? T.viewsUp : T.viewsDown, { pct: fmtNum_(Math.abs(pc), 1) }));
+
+  if (sm.videoViews && sm.mediaViews > 0) {
+    out.push(fmt(T.videoShare, { pct: fmtNum_(round1_(sm.videoViews / sm.mediaViews * 100), 1) }));
+  }
+
+  if (ctx.days > 0) {
+    out.push(fmt(T.postFrequency, { perWeek: fmtNum_(round1_(ctx.postsCount / ctx.days * 7), 1) }));
+  }
+
+  return out.length ? out : [T.noData];
+}
+
+/**
+ * Bất thường:
+ * - postSpike: bài trong 30 ngày có tương tác > 3 lần trung vị (cần >= 5 bài, trung vị > 0).
+ * - followDrop: giảm ròng trong ngày `today` > max(20, 0,5% tổng lượt theo dõi).
+ */
+function detectAnomalies(posts, stats, daily, today) {
+  const out = [];
+  const latest = latestStats_(stats);
+  const from = addDays_(today, -29);
+  const recent = (posts || []).filter(p => {
+    const d = vnParts(p.createdTime).date;
+    return d >= from && d <= today;
+  });
+  if (recent.length >= 5) {
+    const engs = recent.map(p => engagement_(latest[p.postId]));
+    const med = median(engs);
+    if (med > 0) {
+      recent.forEach((p, i) => {
+        if (engs[i] > 3 * med) {
+          out.push({ kind: 'postSpike', postId: p.postId, post: p, engagement: engs[i], median: med, times: round1_(engs[i] / med) });
+        }
+      });
+    }
+  }
+
+  const map = byDate_(daily);
+  const t = map[today];
+  if (t) {
+    let net = null;
+    if (t.fanAdds !== undefined || t.fanRemoves !== undefined) net = (t.fanAdds || 0) - (t.fanRemoves || 0);
+    else if (t.follows !== undefined && map[addDays_(today, -1)] && map[addDays_(today, -1)].follows !== undefined) {
+      net = t.follows - map[addDays_(today, -1)].follows;
+    }
+    if (net !== null && net < 0) {
+      const threshold = Math.max(20, 0.005 * (t.follows || 0));
+      if (-net > threshold) out.push({ kind: 'followDrop', date: today, delta: -net, threshold: threshold, follows: t.follows === undefined ? null : t.follows });
+    }
+  }
+  return out;
+}
+
+/** Đoạn văn tiếng Việt chứa số liệu, dùng COPY toàn cục, kết thúc bằng câu hỏi xin gợi ý. */
+function aiPrompt(ctx, pageName) {
+  const sm = ctx.summary || {};
+  const lines = [fmt(COPY.aiPrompt.intro, { page: pageName, days: ctx.days })];
+  const n = v => (v === null || v === undefined ? null : fmtNum_(v, 1));
+  const add = (label, v, p) => {
+    if (v === null || v === undefined) return;
+    lines.push(label + ': ' + n(v) + (p !== null && p !== undefined ? ' (' + (p > 0 ? '+' : '') + fmtNum_(p, 1) + '% so với kỳ trước)' : ''));
+  };
+  const pc = sm.pctChange || {};
+  add(COPY.kpi.follows, sm.follows, null);
+  if (sm.followsDelta !== null && sm.followsDelta !== undefined) {
+    lines.push(COPY.kpi.followsDelta + ': ' + (sm.followsDelta > 0 ? '+' : sm.followsDelta < 0 ? '-' : '') + fmtNum_(Math.abs(sm.followsDelta), 0));
+  }
+  add(COPY.kpi.mediaViews, sm.mediaViews, pc.mediaViews);
+  add(COPY.kpi.pageViews, sm.pageViews, pc.pageViews);
+  add(COPY.kpi.engagements, sm.engagements, pc.engagements);
+  add(COPY.kpi.videoViews, sm.videoViews, pc.videoViews);
+  lines.push(COPY.charts.count + ': ' + (ctx.postsCount || 0));
+  (ctx.byType || []).forEach(t => {
+    lines.push((COPY.types[t.type] || t.type) + ': ' + t.count + ' bài, ' + COPY.charts.avgEngagement.toLowerCase() + ' ' + fmtNum_(t.avgEngagement, 1));
+  });
+  (ctx.ranked || []).slice(0, 3).forEach((p, i) => {
+    lines.push((i + 1) + '. “' + excerpt_(p.message) + '” - ' + fmtNum_(p.stat ? engagement_(p.stat) : p.score, 0) + ' lượt tương tác');
+  });
+  const ins = insights(ctx, COPY);
+  if (ctx.postsCount) ins.forEach(s => lines.push(s));
+  lines.push(COPY.aiPrompt.ask);
+  return lines.join('\n');
+}
+</script>
+<script>
+(function () {
+  var API_URL = "https://script.google.com/macros/s/AKfycbzj1u7F1NewjhVHPTOBrenfLBtj-EBgRdKwJKgsLCDGXxV-Y3Ken1Xegj01WJIv7v5S/exec";
+  var ACTIONS = { api_login: 'login', api_pages: 'pages', api_dashboard: 'dashboard' };
+  function make(ok, fail) {
+    var run = {
+      withSuccessHandler: function (f) { return make(f, fail); },
+      withFailureHandler: function (f) { return make(ok, f); }
+    };
+    Object.keys(ACTIONS).forEach(function (name) {
+      run[name] = function () {
+        var args = Array.prototype.slice.call(arguments);
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: ACTIONS[name], args: args }),
+          redirect: 'follow',
+          credentials: 'omit'
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          if (j && j.ok) { if (ok) ok(j.data); }
+          else if (fail) fail(new Error(j && j.error ? j.error : 'SERVER_ERROR'));
+        }, function (e) { if (fail) fail(e instanceof Error ? e : new Error(String(e))); });
+      };
+    });
+    return run;
+  }
+  window.google = { script: { run: make(null, null) } };
+})();</script>
+<script>
+(function () {
+  'use strict';
+  var COPY = window.COPY;
+  var KEY = 'fpd_session';
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var MARK = '#D9691F';
+  var GRID = '#F0E2CF';
+  var MUTED = '#6F6153';
+  var TEXT = '#3A2E25';
+  var state = { session: null, pages: [], pageId: 'ALL', range: '28', from: '', to: '', tab: 'overview', data: null, sort: 'engagement', req: 0 };
+  var root = document.getElementById('app');
+  var ui = {};
+  var tipEl = null;
+
+  /* ---------- tiện ích ---------- */
+  function h(tag, attrs, kids, ns) {
+    var e = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) return;
+        if (k === 'text') e.textContent = v;
+        else if (k === 'class' && !ns) e.className = v;
+        else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+        else e.setAttribute(k, v === true ? '' : String(v));
+      });
+    }
+    (kids || []).forEach(function (c) {
+      if (c === null || c === undefined) return;
+      e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return e;
+  }
+  function sv(tag, attrs, kids) { return h(tag, attrs, kids, SVGNS); }
+  function clear(e) { e.textContent = ''; }
+  function fmt(t, vars) { return String(t).replace(/\{(\w+)\}/g, function (m, k) { return vars[k] === undefined ? m : vars[k]; }); }
+  function num(n, d) { return Number(n).toLocaleString('vi-VN', { maximumFractionDigits: d === undefined ? 0 : d }); }
+  function compact(n) {
+    var a = Math.abs(n);
+    if (a >= 1e6) return num(n / 1e6, 1) + 'M';
+    if (a >= 1e4) return num(n / 1e3, 1) + 'K';
+    return num(n, 0);
+  }
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* bỏ qua */ } }
+  function load_(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function addDays(s, n) {
+    var a = s.split('-');
+    return new Date(Date.UTC(+a[0], +a[1] - 1, +a[2] + n)).toISOString().slice(0, 10);
+  }
+  function vnToday() { return new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); }
+  function vnDate(iso) { return new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 10); }
+  function ddmm(s) { return s.slice(8, 10) + '/' + s.slice(5, 7); }
+  function ddmmyyyy(s) { return s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4); }
+  function isAuth(e) { return !!(e && String(e.message || e).indexOf('AUTH') >= 0); }
+  function httpsOnly(u) { return typeof u === 'string' && u.indexOf('https://') === 0; }
+  var IS_TOUCH = /iPhone|iPad|Android/i.test(navigator.userAgent);
+  function isFbPermalink(u) {
+    var m = /^https:\/\/([^\/?#:@]+)(?:[\/?#]|$)/.exec(u);
+    if (!m) return false;
+    var host = m[1].toLowerCase();
+    return host === 'facebook.com' || host === 'www.facebook.com' || host === 'm.facebook.com' || host === 'fb.com';
+  }
+  function execCopy(text) {
+    var ta = h('textarea', { style: 'position:fixed;left:-9999px;top:0', 'aria-hidden': 'true' });
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text, ok, fail) {
+    function fallback() { if (execCopy(text)) ok(); else fail(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback);
+    else fallback();
+  }
+  function call(name, args, ok, fail) {
+    var r = google.script.run.withSuccessHandler(ok).withFailureHandler(fail);
+    r[name].apply(r, args);
+  }
+  function isMobile() { return window.matchMedia('(max-width: 767px)').matches; }
+
+  /* tooltip dùng chung: rows = [{val, key, lbl}] */
+  function showTip(rows, x, y) {
+    if (!tipEl) { tipEl = h('div', { class: 'tip', role: 'status', hidden: true }); document.body.appendChild(tipEl); }
+    clear(tipEl);
+    rows.forEach(function (r) {
+      if (r.val !== undefined) tipEl.appendChild(h('div', { class: 'tip-val' }, [r.key ? h('span', { class: 'tip-key' }) : null, r.val]));
+      if (r.lbl !== undefined) tipEl.appendChild(h('div', { class: 'tip-lbl', text: r.lbl }));
+    });
+    tipEl.hidden = false;
+    var b = tipEl.getBoundingClientRect();
+    var left = Math.min(Math.max(8, x + 12), window.innerWidth - b.width - 8);
+    var top = y - b.height - 12;
+    if (top < 8) top = y + 16;
+    tipEl.style.left = left + 'px';
+    tipEl.style.top = top + 'px';
+  }
+  function hideTip() { if (tipEl) tipEl.hidden = true; }
+
+  /* ---------- đăng nhập / phiên ---------- */
+  function showGoogleLogin(message) {
+    state.session = null;
+    state.data = null;
+    clear(root);
+    var msg = h('p', { class: message ? 'msg-error' : 'meta', role: message ? 'alert' : 'status', text: message || COPY.login.checking });
+    root.appendChild(h('div', { class: 'login' }, [h('div', { class: 'login-card' }, [h('h1', { text: COPY.app.title }), h('p', { text: COPY.app.subtitle }), msg])]));
+    if (message) return;
+    function fail(t) { msg.className = 'msg-error'; msg.setAttribute('role', 'alert'); msg.textContent = t; }
+    call('api_login', [''], function (res) {
+      if (res && res.ok) { state.session = res.session; store(KEY, res.session); showDash(); return; }
+      fail(res && res.error === 'FORBIDDEN' ? COPY.login.forbidden : COPY.status.error);
+    }, function () { fail(COPY.status.error); });
+  }
+  function showLogin(message) {
+    if (window.AUTH_MODE === 'google') { showGoogleLogin(message === COPY.login.expired ? '' : message); return; }
+    state.session = null;
+    state.data = null;
+    clear(root);
+    var input = h('input', { class: 'field', type: 'password', placeholder: COPY.login.placeholder, 'aria-label': COPY.login.placeholder, autocomplete: 'current-password' });
+    var err = h('p', { class: 'msg-error', role: 'alert', text: message || '' });
+    var btn = h('button', { class: 'btn', type: 'submit', text: COPY.login.button });
+    var form = h('form', {
+      onsubmit: function (ev) {
+        ev.preventDefault();
+        err.textContent = '';
+        btn.disabled = true;
+        call('api_login', [input.value], function (res) {
+          btn.disabled = false;
+          if (res && res.ok) { state.session = res.session; store(KEY, res.session); showDash(); return; }
+          var code = res && res.error;
+          if (code === 'WRONG') err.textContent = COPY.login.wrong;
+          else if (code === 'LOCKED') err.textContent = fmt(COPY.login.locked, { minutes: Math.max(1, Math.ceil((res.retryAfterSec || 60) / 60)) });
+          else err.textContent = COPY.status.error;
+        }, function () { btn.disabled = false; err.textContent = COPY.status.error; });
+      }
+    }, [input, err, btn]);
+    root.appendChild(h('div', { class: 'login' }, [h('div', { class: 'login-card' }, [
+      h('h1', { text: COPY.app.title }), h('p', { text: COPY.app.subtitle }), form
+    ])]));
+    input.focus();
+  }
+  function logout(message) { store(KEY, null); state.req++; hideTip(); showLogin(message); }
+  function onFail(e) {
+    if (isAuth(e)) { if (state.session) logout(COPY.login.expired); return true; }
+    return false;
+  }
+
+  /* ---------- khung bảng ---------- */
+  function rangeValues() {
+    if (state.range === 'custom') return { from: state.from, to: state.to };
+    var n = +state.range, t = vnToday();
+    return { from: addDays(t, -(n - 1)), to: t };
+  }
+  function showDash() {
+    clear(root);
+    ui = {};
+    ui.pageSel = h('select', { class: 'sel', 'aria-label': COPY.nav.allPages, onchange: function () { state.pageId = ui.pageSel.value; fetchData(); } });
+    ui.rangeSel = h('select', { class: 'sel', 'aria-label': COPY.nav.rangeCustom, onchange: function () {
+      state.range = ui.rangeSel.value;
+      ui.custom.hidden = state.range !== 'custom';
+      if (state.range !== 'custom') fetchData();
+    } }, [
+      h('option', { value: '7', text: COPY.nav.range7 }),
+      h('option', { value: '28', text: COPY.nav.range28, selected: true }),
+      h('option', { value: '90', text: COPY.nav.range90 }),
+      h('option', { value: 'custom', text: COPY.nav.rangeCustom })
+    ]);
+    ui.from = h('input', { class: 'field', type: 'date' });
+    ui.to = h('input', { class: 'field', type: 'date' });
+    ui.custom = h('div', { class: 'custom', hidden: true }, [
+      h('label', {}, [COPY.nav.from, ui.from]),
+      h('label', {}, [COPY.nav.to, ui.to]),
+      h('button', { class: 'btn', type: 'button', text: COPY.nav.apply, onclick: function () {
+        if (!ui.from.value || !ui.to.value || ui.from.value > ui.to.value) return;
+        state.from = ui.from.value; state.to = ui.to.value; fetchData();
+      } })
+    ]);
+    var top = h('header', { class: 'topbar' }, [h('div', { class: 'topbar-in' }, [
+      h('div', { class: 'topbar-title' }, [
+        h('h1', { text: COPY.app.title }),
+        window.AUTH_MODE === 'google' ? null : h('button', { class: 'btn-ghost', type: 'button', text: COPY.nav.logout, onclick: function () { logout(''); } })
+      ]),
+      ui.pageSel, ui.rangeSel, ui.custom
+    ])]);
+    ui.banner = h('div', { class: 'banner', role: 'alert', hidden: true, text: COPY.status.tokenInvalid });
+    ui.err = h('div', { class: 'err', role: 'alert', hidden: true, text: COPY.status.error });
+    ui.meta = h('p', { class: 'meta', text: COPY.status.loading });
+    ui.kpis = h('section', { class: 'kpis' });
+    var tabKeys = ['overview', 'posts', 'hours', 'types', 'insights'];
+    ui.tabs = h('div', { class: 'tabs', role: 'tablist' }, tabKeys.map(function (k) {
+      return h('button', { class: 'tab', type: 'button', role: 'tab', id: 'tab-' + k, 'aria-controls': 'panel', 'data-tab': k, 'aria-selected': k === state.tab ? 'true' : 'false', tabindex: k === state.tab ? '0' : '-1', text: COPY.tabs[k], onclick: function () { selectTab(k, false); },
+        onkeydown: function (ev) {
+          var i = tabKeys.indexOf(k), j = -1;
+          if (ev.key === 'ArrowRight') j = (i + 1) % tabKeys.length;
+          else if (ev.key === 'ArrowLeft') j = (i + tabKeys.length - 1) % tabKeys.length;
+          else if (ev.key === 'Home') j = 0;
+          else if (ev.key === 'End') j = tabKeys.length - 1;
+          else return;
+          ev.preventDefault();
+          selectTab(tabKeys[j], true);
+        } });
+    }));
+    ui.panel = h('div', { role: 'tabpanel', id: 'panel', 'aria-labelledby': 'tab-' + state.tab, tabindex: '-1' });
+    ui.main = h('main', { class: 'wrap main' }, [ui.banner, ui.err, ui.meta, ui.kpis, ui.tabs, ui.panel]);
+    root.appendChild(top);
+    root.appendChild(ui.main);
+    call('api_pages', [state.session], function (pages) {
+      state.pages = pages || [];
+      state.pageId = 'ALL';
+      ui.pageSel.appendChild(h('option', { value: 'ALL', text: COPY.nav.allPages }));
+      state.pages.forEach(function (p) { ui.pageSel.appendChild(h('option', { value: p.pageId, text: p.name })); });
+      fetchData();
+    }, function (e) { if (!onFail(e)) { ui.meta.textContent = ''; ui.err.hidden = false; } });
+  }
+  function syncTabs() {
+    Array.prototype.forEach.call(ui.tabs.children, function (b) {
+      var on = b.getAttribute('data-tab') === state.tab;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    ui.panel.setAttribute('aria-labelledby', 'tab-' + state.tab);
+  }
+  function selectTab(k, focus) {
+    state.tab = k;
+    syncTabs();
+    renderPanel();
+    if (focus) document.getElementById('tab-' + k).focus();
+  }
+  function fetchData() {
+    var r = rangeValues();
+    var id = ++state.req;
+    ui.main.classList.add('loading');
+    ui.err.hidden = true;
+    call('api_dashboard', [state.session, state.pageId, r.from, r.to], function (d) {
+      if (id !== state.req) return;
+      ui.main.classList.remove('loading');
+      state.data = d;
+      renderAll();
+    }, function (e) {
+      if (onFail(e)) return;
+      if (id !== state.req) return;
+      ui.main.classList.remove('loading');
+      ui.err.hidden = false;
+      ui.meta.textContent = '';
+    });
+  }
+
+  /* ---------- render ---------- */
+  function renderAll() {
+    var d = state.data;
+    ui.banner.hidden = !(d.status && d.status.tokenInvalid);
+    ui.meta.textContent = '';
+    if (d.status && d.status.lastFetch) {
+      var t = new Date(d.status.lastFetch);
+      if (!isNaN(t.getTime())) {
+        ui.meta.textContent = fmt(COPY.status.lastFetch, { time: t.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) });
+      }
+    }
+    renderKpis();
+    renderPanel();
+  }
+  var KPI_KEYS = ['follows', 'followsDelta', 'mediaViews', 'pageViews', 'engagements', 'videoViews'];
+  function renderKpis() {
+    var sm = state.data.summary || {};
+    clear(ui.kpis);
+    KPI_KEYS.forEach(function (k) {
+      var v = sm[k];
+      if (!isNum(v)) return; // chỉ số null thì ẩn ô
+      var p = sm.pctChange && sm.pctChange[k];
+      var valText = k === 'followsDelta' ? (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v)) : num(v);
+      var kids = [h('div', { class: 'kpi-label', text: COPY.kpi[k] }), h('div', { class: 'kpi-value', text: valText })];
+      var pv = sm.prev && sm.prev[k];
+      var isNew = isNum(pv) && isNum(v) && Math.abs(v) > 0 && Math.abs(pv) < 0.05 * Math.abs(v);
+      if (isNew || isNum(p)) {
+        var cls = isNew ? 'muted' : p > 0 ? 'up' : p < 0 ? 'down' : '';
+        var txt;
+        if (isNew) txt = 'mới';
+        else if (Math.abs(p) >= 1000) txt = (p > 0 ? '▲ >999' : '▼ −>999') + '%';
+        else txt = (p > 0 ? '▲ +' : p < 0 ? '▼ −' : '') + num(Math.abs(p), 1) + '%';
+        kids.push(h('div', { class: 'kpi-delta', title: COPY.kpi.vsPrev, 'aria-label': COPY.kpi.vsPrev + ': ' + txt }, [
+          h('b', { class: cls, text: txt }),
+          h('span', { class: 'vs', text: ' ' + COPY.kpi.vsPrev })
+        ]));
+      }
+      ui.kpis.appendChild(h('div', { class: 'kpi' }, kids));
+    });
+  }
+  function renderPanel() {
+    hideTip();
+    clear(ui.panel);
+    if (!state.data) return;
+    var fn = { overview: panelOverview, posts: panelPosts, hours: panelHours, types: panelTypes, insights: panelInsights }[state.tab];
+    fn(ui.panel, state.data);
+  }
+  function emptyBox(text) { return h('div', { class: 'empty', text: text }); }
+
+  /* ----- Tổng quan: biểu đồ đường ----- */
+  function panelOverview(p, d) {
+    var order = ['follows', 'mediaViews', 'engagements', 'videoViews'];
+    var any = false;
+    var grid = h('div', { class: 'charts' });
+    p.appendChild(grid);
+    order.forEach(function (k) {
+      var s = d.series && d.series[k];
+      if (!s || !s.values.some(isNum)) return; // chỉ số null thì ẩn biểu đồ
+      any = true;
+      var card = h('section', { class: 'card' }, [h('h2', { text: COPY.charts[k] })]);
+      var wrap = h('div', { class: 'chart' });
+      card.appendChild(wrap);
+      grid.appendChild(card);
+      lineChart(wrap, COPY.charts[k], s, k !== 'follows');
+    });
+    if (!any) p.appendChild(emptyBox(COPY.empty.noData));
+  }
+  function ticks(lo, hi, n) {
+    if (hi <= lo) hi = lo + 1;
+    var raw = (hi - lo) / n, pw = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / pw;
+    var st = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * pw;
+    var a = Math.floor(lo / st + 1e-9), b = Math.ceil(hi / st - 1e-9), out = [];
+    for (var i = a; i <= b; i++) out.push(+(i * st).toFixed(6));
+    return out;
+  }
+  function lineChart(wrap, title, s, zeroBase) {
+    var vals = s.values, labels = s.labels, n = vals.length;
+    var W = Math.max(240, Math.round(wrap.clientWidth || 300)), H = 190;
+    var ml = 40, mr = 52, mt = 12, mb = 24, pw = W - ml - mr, ph = H - mt - mb;
+    var nn = vals.filter(isNum);
+    var lo = Math.min.apply(null, nn), hi = Math.max.apply(null, nn);
+    if (zeroBase) lo = Math.min(0, lo);
+    else { var pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad; }
+    var tk = ticks(lo, hi, 4);
+    var y0 = tk[0], y1 = tk[tk.length - 1];
+    var X = function (i) { return ml + (n === 1 ? pw / 2 : i * pw / (n - 1)); };
+    var Y = function (v) { return mt + ph - (v - y0) / (y1 - y0) * ph; };
+    var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', tabindex: '0', 'aria-label': title });
+    tk.forEach(function (t) {
+      svg.appendChild(sv('line', { x1: ml, x2: W - mr, y1: Y(t), y2: Y(t), stroke: GRID, 'stroke-width': 1 }));
+      svg.appendChild(sv('text', { x: ml - 6, y: Y(t) + 4, 'text-anchor': 'end', 'font-size': 11, fill: MUTED, text: compact(t) }));
+    });
+    var xi = n < 4 ? [0, n - 1] : [0, Math.round((n - 1) / 3), Math.round(2 * (n - 1) / 3), n - 1];
+    xi.forEach(function (i, j) {
+      svg.appendChild(sv('text', { x: X(i), y: H - 6, 'text-anchor': j === 0 ? 'start' : j === xi.length - 1 ? 'end' : 'middle', 'font-size': 11, fill: MUTED, text: ddmm(labels[i]) }));
+    });
+    var path = '', pen = false;
+    vals.forEach(function (v, i) {
+      if (!isNum(v)) { pen = false; return; }
+      path += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1);
+      pen = true;
+    });
+    svg.appendChild(sv('path', { d: path, fill: 'none', stroke: MARK, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    var last = -1;
+    vals.forEach(function (v, i) { if (isNum(v)) last = i; });
+    svg.appendChild(sv('circle', { cx: X(last), cy: Y(vals[last]), r: 4, fill: MARK, stroke: '#fff', 'stroke-width': 2 }));
+    var endLbl = sv('text', { x: X(last) + 9, y: Y(vals[last]) + 4, 'font-size': 12, 'font-weight': 600, fill: TEXT, text: compact(vals[last]) });
+    if (X(last) + 9 + 40 > W) { endLbl.setAttribute('x', X(last) - 9); endLbl.setAttribute('text-anchor', 'end'); endLbl.setAttribute('y', Y(vals[last]) - 10); }
+    svg.appendChild(endLbl);
+    var cross = sv('line', { y1: mt, y2: mt + ph, stroke: MUTED, 'stroke-width': 1, visibility: 'hidden' });
+    var dot = sv('circle', { r: 4, fill: MARK, stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' });
+    svg.appendChild(cross); svg.appendChild(dot);
+    var cur = n - 1;
+    function show(i, fromKey) {
+      cur = Math.max(0, Math.min(n - 1, i));
+      var x = X(cur), v = vals[cur];
+      cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
+      if (isNum(v)) { dot.setAttribute('cx', x); dot.setAttribute('cy', Y(v)); dot.setAttribute('visibility', 'visible'); }
+      else dot.setAttribute('visibility', 'hidden');
+      var b = svg.getBoundingClientRect();
+      showTip([{ val: isNum(v) ? num(v) : '—', key: true, lbl: ddmmyyyy(labels[cur]) }], b.left + x * b.width / W, b.top + (isNum(v) ? Y(v) : mt + ph / 2) * b.height / H);
+    }
+    function off() { cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); hideTip(); }
+    function fromPointer(ev) {
+      var b = svg.getBoundingClientRect();
+      var x = (ev.clientX - b.left) * W / b.width;
+      show(Math.round((x - ml) / pw * (n - 1)));
+    }
+    svg.addEventListener('pointermove', fromPointer);
+    svg.addEventListener('pointerdown', fromPointer);
+    svg.addEventListener('pointerleave', off);
+    svg.addEventListener('blur', off);
+    svg.addEventListener('focus', function () { show(cur); });
+    svg.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); show(cur - 1); }
+      else if (ev.key === 'ArrowRight') { ev.preventDefault(); show(cur + 1); }
+      else if (ev.key === 'Escape') off();
+    });
+    wrap.appendChild(svg);
+  }
+
+  /* ----- Bài đăng ----- */
+  function engOf(s) { return s ? (s.reactions || 0) + (s.comments || 0) + (s.shares || 0) + (s.clicks || 0) : 0; }
+  function panelPosts(p, d) {
+    var list = d.ranked || [];
+    if (!list.length) { p.appendChild(emptyBox(COPY.empty.noPosts)); return; }
+    var sorts = [['engagement', COPY.posts.sortEngagement], ['views', COPY.posts.sortViews], ['videoViews', COPY.posts.sortVideo]];
+    var box = h('div', { class: 'posts' });
+    var chips = h('div', { class: 'chips' });
+    function val(post) {
+      var s = post.stat;
+      if (state.sort === 'engagement') return engOf(s);
+      var v = s && s[state.sort];
+      return isNum(v) ? v : -1;
+    }
+    function draw() {
+      clear(box);
+      Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-k') === state.sort ? 'true' : 'false'); });
+      list.slice().sort(function (a, b) { return val(b) - val(a); }).forEach(function (post) { box.appendChild(postCard(post)); });
+    }
+    sorts.forEach(function (x) {
+      chips.appendChild(h('button', { class: 'chip', type: 'button', 'data-k': x[0], 'aria-pressed': 'false', text: x[1], onclick: function () { state.sort = x[0]; draw(); } }));
+    });
+    p.appendChild(chips);
+    p.appendChild(box);
+    draw();
+  }
+  function postCard(post) {
+    var s = post.stat || {};
+    var initial = String(COPY.types[post.type] || post.type || '?').charAt(0).toUpperCase();
+    var thumb;
+    if (httpsOnly(post.picture)) {
+      thumb = h('img', { class: 'thumb', src: post.picture, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
+      thumb.addEventListener('error', function () {
+        if (thumb.parentNode) thumb.parentNode.replaceChild(h('div', { class: 'thumb thumb-ph', 'aria-hidden': 'true', text: initial }), thumb);
+      });
+    } else {
+      thumb = h('div', { class: 'thumb thumb-ph', 'aria-hidden': 'true', text: initial });
+    }
+    var items = [['reactions', s.reactions], ['comments', s.comments], ['shares', s.shares], ['clicks', s.clicks], ['views', s.views], ['videoViews', s.videoViews]];
+    var stats = h('dl', { class: 'stats' });
+    items.forEach(function (it) {
+      if (isNum(it[1])) stats.appendChild(h('div', {}, [h('dt', { text: COPY.posts[it[0]] }), h('dd', { text: num(it[1]) })]));
+    });
+    if (isNum(s.avgWatchMs)) stats.appendChild(h('div', {}, [h('dt', { text: COPY.posts.avgWatch }), h('dd', { text: num(s.avgWatchMs / 1000, 1) + ' s' })]));
+    var body = [
+      h('p', { class: 'post-msg', text: post.message || COPY.types[post.type] || '' }),
+      h('div', { class: 'post-meta' }, [h('span', { class: 'type-tag', text: COPY.types[post.type] || post.type }), ddmmyyyy(vnDate(post.createdTime))]),
+      stats
+    ];
+    if (httpsOnly(post.permalink)) {
+      if (IS_TOUCH && isFbPermalink(post.permalink)) {
+        var msg = h('p', { class: 'toast', role: 'status' });
+        var msgTimer = null;
+        var flash = function (t) { msg.textContent = t; clearTimeout(msgTimer); msgTimer = setTimeout(function () { msg.textContent = ''; }, 2500); };
+        var openAttrs = { href: post.permalink, text: COPY.posts.openApp };
+        if (!window.TOP_LEVEL) openAttrs.target = '_top'; // trang web riêng: không đặt target để universal link mở app FB
+        body.push(h('a', openAttrs));
+        body.push(h('button', { class: 'btn', type: 'button', style: 'font-size:12px;margin-left:12px', text: COPY.posts.copyLink, onclick: function () {
+          copyText(post.permalink, function () { flash(COPY.posts.copied); }, function () { flash(COPY.status.error); });
+        } }));
+        body.push(msg);
+      } else {
+        body.push(h('a', { href: post.permalink, target: '_blank', rel: 'noopener noreferrer', text: COPY.posts.open }));
+      }
+    }
+    return h('article', { class: 'post' }, [thumb, h('div', { style: 'min-width:0' }, body)]);
+  }
+
+  /* ----- Giờ đăng: bản đồ nhiệt ----- */
+  var RAMP_LO = [255, 241, 224], RAMP_HI = [217, 105, 31], ZERO = '#FFF8EE';
+  function rampColor(step) { // step 1..5
+    var t = (step - 1) / 4;
+    return 'rgb(' + RAMP_LO.map(function (c, i) { return Math.round(c + (RAMP_HI[i] - c) * t); }).join(',') + ')';
+  }
+  function panelHours(p, d) {
+    var hm = d.heatmap;
+    var total = 0;
+    if (hm) hm.forEach(function (r) { r.forEach(function (v) { total += v; }); });
+    if (!hm || !total) { p.appendChild(emptyBox(COPY.empty.noPosts)); return; }
+    var mobile = isMobile(), span = mobile ? 3 : 1, cols = 24 / span;
+    var rows = hm.map(function (r) {
+      var out = [];
+      for (var c = 0; c < cols; c++) {
+        var cell = r.slice(c * span, c * span + span).filter(function (v) { return v > 0; });
+        out.push(cell.length ? cell.reduce(function (a, b) { return a + b; }, 0) / cell.length : 0);
+      }
+      return out;
+    });
+    var max = Math.max.apply(null, rows.map(function (r) { return Math.max.apply(null, r); }));
+    var grid = h('div', { class: 'heat' + (mobile ? '' : ' h24'), role: 'grid', 'aria-label': COPY.charts.heatmapTitle });
+    var head = h('div', { class: 'heat-row', role: 'row' }, [h('div', { role: 'columnheader', 'aria-label': COPY.charts.heatmapTitle })]);
+    for (var c = 0; c < cols; c++) {
+      head.appendChild(h('div', { class: 'heat-hour', role: 'columnheader', 'aria-label': (c * span) + 'h–' + (c * span + span) + 'h', text: (!mobile && c % 3 !== 0) ? '' : String(c * span) + 'h' }));
+    }
+    grid.appendChild(head);
+    var cells = [];
+    rows.forEach(function (r, di) {
+      var rowEl = h('div', { class: 'heat-row', role: 'row' }, [h('div', { class: 'heat-day', role: 'rowheader', text: COPY.days[di] })]);
+      grid.appendChild(rowEl);
+      r.forEach(function (v, ci) {
+        var step = v > 0 ? Math.min(5, Math.max(1, Math.ceil(5 * v / max))) : 0;
+        var hours = (ci * span) + 'h–' + (ci * span + span) + 'h';
+        var cell = h('div', { class: 'heat-cell', role: 'gridcell', tabindex: cells.length ? '-1' : '0', style: 'background:' + (step ? rampColor(step) : ZERO), 'aria-label': COPY.days[di] + ', ' + hours + ': ' + num(v, 1) });
+        function tip(ev) {
+          var b = cell.getBoundingClientRect();
+          showTip([{ val: num(v, 1), lbl: COPY.days[di] + ', ' + hours }, { lbl: COPY.charts.avgEngagement }], ev && ev.clientX !== undefined && ev.type === 'pointermove' ? ev.clientX : b.left + b.width / 2, ev && ev.type === 'pointermove' ? ev.clientY : b.top);
+        }
+        cell.addEventListener('pointermove', tip);
+        cell.addEventListener('pointerleave', hideTip);
+        cell.addEventListener('focus', function (ev) { cells.forEach(function (x) { x.setAttribute('tabindex', '-1'); }); cell.setAttribute('tabindex', '0'); tip(ev); });
+        cell.addEventListener('blur', hideTip);
+        cell.addEventListener('keydown', function (ev) {
+          var i = cells.indexOf(cell), j = i;
+          if (ev.key === 'ArrowRight') j = i + 1; else if (ev.key === 'ArrowLeft') j = i - 1;
+          else if (ev.key === 'ArrowDown') j = i + cols; else if (ev.key === 'ArrowUp') j = i - cols; else return;
+          ev.preventDefault();
+          if (cells[j]) cells[j].focus();
+        });
+        cells.push(cell);
+        rowEl.appendChild(cell);
+      });
+    });
+    var ramp = h('div', { class: 'ramp', 'aria-hidden': 'true' }, [num(0)]);
+    for (var s = 1; s <= 5; s++) ramp.appendChild(h('i', { style: 'background:' + rampColor(s) }));
+    ramp.appendChild(document.createTextNode(num(max, 1)));
+    p.appendChild(h('section', { class: 'card' }, [h('h2', { text: COPY.charts.heatmapTitle }), h('p', { class: 'hint', text: COPY.charts.heatmapHint }), grid, ramp]));
+  }
+
+  /* ----- Loại bài: cột ngang + bảng ----- */
+  function panelTypes(p, d) {
+    var list = d.byType || [];
+    if (!list.length) { p.appendChild(emptyBox(COPY.empty.noPosts)); return; }
+    var max = Math.max.apply(null, list.map(function (t) { return t.avgEngagement; })) || 1;
+    var bars = h('div', { class: 'hbars', role: 'list' });
+    list.forEach(function (t) {
+      var name = COPY.types[t.type] || t.type;
+      var pct = Math.max(0, t.avgEngagement / max * 78);
+      var row = h('div', { class: 'hrow', role: 'listitem', 'aria-label': name + ': ' + num(t.avgEngagement, 1) }, [
+        h('div', { class: 'hrow-label', text: name }),
+        h('div', { class: 'hrow-track' }, [
+          h('div', { class: 'hbar', style: 'width:' + pct.toFixed(2) + '%' }),
+          h('div', { class: 'hval', style: 'left:calc(' + pct.toFixed(2) + '% + 6px)', text: num(t.avgEngagement, 1) })
+        ])
+      ]);
+      function tip(ev) {
+        var b = row.getBoundingClientRect(), pm = ev.type === 'pointermove';
+        showTip([{ val: num(t.avgEngagement, 1), lbl: name + ' · ' + COPY.charts.avgEngagement }, { lbl: COPY.charts.count + ': ' + num(t.count) }], pm ? ev.clientX : b.left + b.width / 2, pm ? ev.clientY : b.top);
+      }
+      row.addEventListener('pointermove', tip);
+      row.addEventListener('pointerleave', hideTip);
+      bars.appendChild(row);
+    });
+    var thead = h('tr', {}, [COPY.tabs.types, COPY.charts.count, COPY.charts.avgEngagement, COPY.charts.avgViews].map(function (t) { return h('th', { scope: 'col', text: t }); }));
+    var tbody = h('tbody', {}, list.map(function (t) {
+      return h('tr', {}, [h('td', { text: COPY.types[t.type] || t.type }), h('td', { text: num(t.count) }), h('td', { text: num(t.avgEngagement, 1) }), h('td', { text: num(t.avgViews, 1) })]);
+    }));
+    p.appendChild(h('section', { class: 'card' }, [h('h2', { text: COPY.charts.typesTitle + ' · ' + COPY.charts.avgEngagement }), bars, h('table', { class: 'tbl' }, [h('thead', {}, [thead]), tbody])]));
+  }
+
+  /* ----- Nhận xét ----- */
+  function panelInsights(p, d) {
+    var list = h('ul', { class: 'insights' }, (d.insights || []).map(function (t) { return h('li', { text: t }); }));
+    var toast = h('p', { class: 'toast', role: 'status' });
+    var timer = null;
+    function done() { toast.textContent = COPY.status.copied; clearTimeout(timer); timer = setTimeout(function () { toast.textContent = ''; }, 2500); }
+    var btn = h('button', { class: 'btn', type: 'button', text: COPY.insightsTab.copyForAi, onclick: function () {
+      copyText(d.aiPrompt || '', done, function () { toast.textContent = COPY.status.error; });
+    } });
+    p.appendChild(h('section', { class: 'card' }, [h('h2', { text: COPY.insightsTab.title }), list, btn, h('p', { class: 'hint', text: COPY.insightsTab.copyHint }), toast]));
+  }
+
+  /* ---------- khởi động ---------- */
+  var lastW = window.innerWidth, raf = 0;
+  window.addEventListener('resize', function () {
+    if (window.innerWidth === lastW) return;
+    lastW = window.innerWidth;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(function () { if (state.data && ui.panel) renderPanel(); });
+  });
+  var saved = load_(KEY);
+  if (saved) { state.session = saved; showDash(); } else showLogin('');
+})();
+</script>
+
+</body>
+</html>
